@@ -42,7 +42,37 @@ export default function AdminJobsList() {
   }
 
   useEffect(() => {
-    loadJobs();
+    let isActive = true;
+
+    async function loadInitialJobs() {
+      const { data, error } = await supabase
+        .from("jobs")
+        .select(
+          `
+            id,
+            title,
+            description,
+            image_url,
+            job_images ( id )
+          `,
+        )
+        .order("created_at", { ascending: false });
+
+      if (!isActive) return;
+
+      if (error) {
+        console.error("Error loading jobs:", error);
+        return;
+      }
+
+      setJobs(data ?? []);
+    }
+
+    void loadInitialJobs();
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   const handleDelete = async (id: string) => {

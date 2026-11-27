@@ -35,7 +35,30 @@ export default function JobImagesManager({ jobId }: JobImagesManagerProps) {
   }
 
   useEffect(() => {
-    loadImages();
+    let isActive = true;
+
+    async function loadInitialImages() {
+      const { data, error } = await supabase
+        .from("job_images")
+        .select("*")
+        .eq("job_id", jobId)
+        .order("created_at", { ascending: false });
+
+      if (!isActive) return;
+
+      if (error) {
+        console.error("Error loading job images:", error);
+        return;
+      }
+
+      setImages(data ?? []);
+    }
+
+    void loadInitialImages();
+
+    return () => {
+      isActive = false;
+    };
   }, [jobId]);
 
   const handleUpload = async () => {
